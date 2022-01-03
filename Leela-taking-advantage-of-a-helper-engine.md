@@ -7,9 +7,16 @@ This version of Leela combines that way of choosing edges to extend with another
 A small fraction of all nodes in Leelas search tree are sent to an auxillary helper (via UCI), and the returned principal variation(s) are used to choose edges to extend in Leelas search tree. For the system to be effective, the auxillary helper should be a CPU-based engine, and Leela should be running on a GPU.
 
 ### How do Leela decide what nodes to ask the auxillary helper about?
-For now a dual strategy is used:
-1. When a new node is created at low depth, that node is directly queued to the helper.
-2. All nodes present in Leelas PV(s) that has more visits than a threshold are queued.
+The strategy for selecting nodes are under development. For now, **only nodes that are already in Leelas tree can be elected** (note, however, that this does include nodes planted there as a result of an earlier query, but in that case Leela must have choosen to visit those nodes so that their visit count exceedes the thresholds mentioned below).
+
+For now these paths are used:
+  * ~~When a new node is created at low depth, that node is directly queued to the helper.~~
+  * When a node get a visit count above a threshold T, that node is queued.
+  * All nodes present in Leelas PV(s) that either has depth less than 22 or has a visit count above 1/5 times the threshold T, get queued.
+  * The root node of the current position is queued (if it has edges).
+
+The vast majority of the nodes qualifies via their visit count (10-50 times more nodes than via PV), very few nodes come from root. The idea to add nodes created at low depth turned out to be not to be so good, and the implemention wasn't stable.
+
 
 ### What is the current status of this branch?
 There are known issues, e.g. https://github.com/hans-ekbrand/lc0/issues/8 but it should be usable. Development is rather fast (new parameters are introduced, existing parameters get new meanings or are removed), and new versions are not well tested.
