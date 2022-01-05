@@ -21,7 +21,12 @@ The vast majority of the nodes qualifies via their visit count (10-50 times more
 ### What is the current status of this branch?
 There are known issues, e.g. https://github.com/hans-ekbrand/lc0/issues/8 but it should be usable. Development is rather fast (new parameters are introduced, existing parameters get new meanings or are removed), and new versions are not well tested.
 
+### Configuration
+`AuxEngineFile` is the only required parameter that lacks a reasonable default setting, so that must be set.
+
+The most important parameter is `AuxEngineIdealRatio` which determines how large proportion of all nodes in Leelas tree will come from the helper engine. To understand why a too high number here is damaging, understand that most nodes suggested by the helper will be crap compared to what Leela herself puts in her tree (since in all positions but the very tactical ones, Leelas policy is outstanding), but some rare nodes from the helper are truly golden. The ideal ratio is the ratio that does not distort Leelas regular play with too many crappy nodes, but allows enough nodes from the helper to actully help her when she needs it. The better the helper is, the higher you can afford to set this ratio. Personally I used values about 0.01, meaning that 1 node in 100 comes from the helper, 99 nodes of 100 comes from leela. (For high-end systems even lower values is probably good, since there is some overhead involved in putting in the nodes from the helper into leelas tree).
+
 ### Where can I find windows binaries?
-[https://ci.appveyor.com/project/hans-ekbrand/lc0/builds/42046156/job/3bi45bhxo5y302rk/artifacts](https://ci.appveyor.com/project/hans-ekbrand/lc0/builds/42046156/job/3bi45bhxo5y302rk/artifacts) is a CUDA version of the latest commit. Note that it requires two mimalloc dlls in [the official Lc0 package](https://github.com/LeelaChessZero/lc0/releases/download/v0.28.1-rc1/lc0-v0.28.1-rc1-windows-gpu-nvidia-cuda-nodll.zip) to run.
+[https://ci.appveyor.com/project/hans-ekbrand/lc0](https://ci.appveyor.com/project/hans-ekbrand/lc0) has the latest commit. Note that it requires two mimalloc dlls in [the official Lc0 package](https://github.com/LeelaChessZero/lc0/releases/download/v0.28.1-rc1/lc0-v0.28.1-rc1-windows-gpu-nvidia-cuda-nodll.zip) to run.
 
 
