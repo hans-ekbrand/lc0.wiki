@@ -7,26 +7,34 @@ This version of Leela combines that way of choosing edges to extend with another
 A small fraction of all nodes in Leelas search tree are sent to an auxillary helper (via UCI), and the returned principal variation(s) are used to choose edges to extend in Leelas search tree. For the system to be effective, the auxillary helper should be a CPU-based engine, and Leela should be running on a GPU.
 
 ### How do Leela decide what nodes to ask the auxillary helper about?
-The strategy for selecting nodes are under development. For now only nodes that are already in Leelas tree can be elected (note, however, that this does include nodes planted there as a result of an earlier query, but Leela must have choosen to visit those nodes so that their visit count exceedes the thresholds mentioned below).
+The strategy for selecting nodes is under development. For now only nodes that are already in Leelas tree can be elected (note, however, that this does include nodes planted there as a result of an earlier query, but Leela must have choosen to visit those nodes so that their visit count exceedes the thresholds mentioned below).
 
 For now these paths are used:
   * ~~When a new node is created at low depth, that node is directly queued to the helper.~~
   * When a node get a visit count above a threshold T, that node is queued.
-  * All nodes present in Leelas PV(s) that either has depth less than 22 or has a visit count above 1/5 times the threshold T, get queued.
-  * ~~The root node of the current position is queued (if it has edges).~~
+  * ~~All nodes present in Leelas PV(s) that either has depth less than 22 or has a visit count above 1/5 times the threshold T, get queued.~~
+  * ~~The root node of the current position is queued (if it has edges, and the queue is empty).~~
 
-The vast majority of the nodes qualifies via their visit count (10-50 times more nodes than via PV), ~~very few nodes come from root~~. The idea to add nodes created at low depth turned out to be not to be so good, and the implemention wasn't stable.
+That a node is in the queue does not guarantee that it will be queried. It might have become irrelevant (not playable due to the move(s) played after it was enqueued) before it made to the front of the queue, or it can have bad luck with sampling. When a node is picked from the queue, its current depth is calculated, and if that depth is less than the parameter `AuxEngineMaxDepth` then it is sent to the helper engine. If the depth is larger, then a random number [0, 1] is generated from the uniform distribution, and if this number is less than 1/depth, then the node is sent to the helper, if not, the node is enqueued again.
 
+### Under what conditions can a helper engine improve Leelas play?
+This remains to investigate. One important factor is of course the quality of the helper engine. If the goal is to get the most out of Leela, you should use the very best CPU-driven engine: Stockfish. If the goal is to win a tournament for engines, one would have to team up with a CPU-driven engine and participate as a single entity (and teaming up with Stockfish would not make sense, since that would kill the competition). In my testing I tend to use Berserk as the helper engine, and my goal is simply to beat vanilla lc0.
+[present some results here]
 
 ### What is the current status of this branch?
-There are known issues, e.g. https://github.com/hans-ekbrand/lc0/issues/8 but it should be usable. Development is rather fast (new parameters are introduced, existing parameters get new meanings or are removed), and new versions are not well tested.
+It is still under development. The latest version has been merged with another interesting branch: Q-based move selection (and search), and the current plan is that these features should go together (both of them should be weaker on their own than the combination).
 
 ### Configuration
 `AuxEngineFile` is the only required parameter that lacks a reasonable default setting, so that must be set.
 
-The most important parameter is `AuxEngineIdealRatio` which determines how large proportion of all nodes in Leelas tree will come from the helper engine. To understand why a too high number here is damaging, understand that most nodes suggested by the helper will be crap compared to what Leela herself puts in her tree (since in all positions but the very tactical ones, Leelas policy is outstanding), but some rare nodes from the helper are truly golden. The ideal ratio is the ratio that does not distort Leelas regular play with too many crappy nodes, but allows enough nodes from the helper to actully help her when she needs it. The better the helper is, the higher you can afford to set this ratio. Personally I used values about 0.005, meaning that 1 node in 200 comes from the helper, 199 nodes of 200 comes from leela. (For high-end systems even lower values is probably good, since there is some overhead involved in putting in the nodes from the helper into leelas tree). Note that there is a hardcoded limit at 30 milliseconds on the minimum time given to the helper engine per query, which implies an upper bound on the IdealRatio: The effective ratio can not go above what will be achieved with the minimum query time, regardless of what you set the target ratio to be. You can get a sense for this limit by setting `AuxEngineVerbosity=5`, set `LogFile`, run a game, and study the logfile and look for "Summaries per move" at the end of the log.
+`AuxEngineThreshold` This is the T refered to above.
+
+`AuxEngineTime` Time (in milliseconds) for the query.
+
+`AuxEngineMaxDepth` The depth below which queued nodes will unconditionally queried. At or above this depth, sampling (as described above), will be used to decide if the node will be queried or re-enqueued.
+
+`AuxEngineVerbosity=6`, gives a reasonable amount of information about the auxillary helper stuff, values above 8 gives per node information which is only useful for debugging.
 
 ### Where can I find windows binaries?
 [https://ci.appveyor.com/project/hans-ekbrand/lc0](https://ci.appveyor.com/project/hans-ekbrand/lc0) has the latest commit. Note that it requires two mimalloc dlls in [the official Lc0 package](https://github.com/LeelaChessZero/lc0/releases/download/v0.28.1-rc1/lc0-v0.28.1-rc1-windows-gpu-nvidia-cuda-nodll.zip) to run.
-
 
