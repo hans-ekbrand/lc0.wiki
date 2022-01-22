@@ -1,4 +1,4 @@
-This page documents the branch `improved_integration`
+This page documents the branch ``
 
 ### What's different from vanilla Leela?
 When Vanilla Leela decides which edges in the search tree to extend, she traverses the tree from root and applies the CPUCT formula to decide which branch to go down, until a leaf is found and the edge is then extended, i.e. the node that represents the position that the move represented by the edge leads to is created, and unless that node is terminal or already in the cache the neural net is queried about that node.
@@ -37,9 +37,10 @@ It is still under development. The latest version has been merged with another i
 
 ### Verbosity levels
 `AuxEngineVerbosity` can take any integer value between 0 and 10.
-1. Per match information
+1. Per match information + unusual events.
 2. Per game information
-3. Some per move information, useful to determine number of added nodes per move
+3. Some per move information, useful to determine number of added nodes per move.
+4. Rich per move information about the queues at the start and end of each move.
 5. Rich per move information, useful to trace bugs related to locks or unusual order of execution.
 9-10. Per evaluation information
 
