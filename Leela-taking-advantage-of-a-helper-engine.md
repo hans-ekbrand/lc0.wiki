@@ -35,6 +35,14 @@ It is still under development. The latest version has been merged with another i
 
 `AuxEngineVerbosity=6`, gives a reasonable amount of information about the auxillary helper stuff, values above 8 gives per node information which is only useful for debugging.
 
+### Verbosity levels
+`AuxEngineVerbosity` can take any integer value between 0 and 10.
+1. Per match information
+2. Per game information
+3. Some per move information, useful to determine number of added nodes per move
+5. Rich per move information, useful to trace bugs related to locks or unusual order of execution.
+9-10. Per evaluation information
+
 ### Where can I find windows binaries?
 [https://ci.appveyor.com/project/hans-ekbrand/lc0](https://ci.appveyor.com/project/hans-ekbrand/lc0) has the latest commit. Note that it requires two mimalloc dlls in [the official Lc0 package](https://github.com/LeelaChessZero/lc0/releases/download/v0.28.1-rc1/lc0-v0.28.1-rc1-windows-gpu-nvidia-cuda-nodll.zip) to run.
 
