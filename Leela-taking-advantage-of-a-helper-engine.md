@@ -15,6 +15,11 @@ For now these paths are used:
 
 That a node is in the queue does not guarantee that it will be queried. It might have become irrelevant (not playable due to the move(s) played after it was enqueued) before it made it to the front of the queue, or it can have bad luck with sampling. When a node is picked from the queue, its current depth is calculated, and if that depth is less than the parameter `AuxEngineMaxDepth` then it is sent to the helper engine. If the depth is larger, then a random number [0, 1] is generated from the uniform distribution, and if this number is less than 1/depth, then the node is sent to the helper, if not, the node is enqueued again.
 
+### Instances, AuxEngineOptions and AuxEngineOptionsOnRoot
+The first instance of the helper engine will only ever explore the root position. And AuxEngineOptionsOnRoot governs the settings this instance will use (first and foremost: how many threads it should use). All other instances get queries about nodes deeper in leelas search tree, and they ignore AuxEngineOptionsOnRoot and instead take their settings from AuxEngineOptions. For these queries it is probably better to have many running in parallel than one running with many threads.
+
+So, the reason there are two separate AuxEngineOptions is that there are two different tasks for two different class of helpers. The explore root task offers a second opinion on the children of root, and the in-tree task helps to confirm/refute the branches Leela consider most important.
+
 ### Under what conditions can a helper engine improve Leelas play?
 In general, whenever the CPU is partly idle during Leelas search, that CPU resource can be used. The more idle CPU time, the more potential gain. I guess that at least 2 idle threads must be available for the helper to gain anything.
 
