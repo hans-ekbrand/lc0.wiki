@@ -30,7 +30,7 @@ Here is the results from a match using the opening book from TCEC 21, using a la
    # PLAYER           :  RATING  ERROR  POINTS  PLAYED   (%)  CFS(%)
    1 lc0 + berserk    :  2315.8   20.6    54.5     100    54      93
    2 lc0 master       :  2284.2   20.6    45.5     100    46     ---
-
+```
 Configuration for this match:
 
 ```
