@@ -39,7 +39,7 @@ Below are some commented examples
 
 First a low end system with only 3 spare threads
 ```
-AuxEngineInstances=3
+AuxEngineInstances=2
 AuxEngineOptions="Hash=32;Threads=1"
 AuxEngineOptionsOnRoot="Hash=128;Threads=2"
 ```
@@ -47,8 +47,8 @@ The first instance will use two threads, and a cache of size 128 MB, to explore 
 
 The second example is for a system with 16 cores, of which we spare 4 for Leelas ordinary tasks.
 ```
-AuxEngineInstances=3
-AuxEngineOptions="Hash=32;Threads=5"
+AuxEngineInstances=5
+AuxEngineOptions="Hash=32;Threads=1"
 AuxEngineOptionsOnRoot="Hash=256;Threads=7"
 ```
 
