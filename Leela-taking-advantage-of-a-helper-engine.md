@@ -10,10 +10,8 @@ A small fraction of all nodes in Leelas search tree are sent to an auxillary hel
 The strategy for selecting nodes is under development. For now only nodes that are already in Leelas tree can be elected (note, however, that this does include nodes planted there as a result of an earlier query, but Leela must have choosen to visit those nodes so that their visit count exceedes the thresholds mentioned below).
 
 For now these paths are used:
-  * ~~When a new node is created at low depth, that node is directly queued to the helper.~~
-  * When a node get a visit count above a threshold T, that node is queued.
-  * ~~All nodes present in Leelas PV(s) that either has depth less than 22 or has a visit count above 1/5 times the threshold T, get queued.~~
   * The root node of the current position is continously explored, bypassing the queue.
+  * (If `AuxEngineInstances` is higher than 1) When a node get a visit count above a threshold T, that node is queued.
 
 That a node is in the queue does not guarantee that it will be queried. It might have become irrelevant (not playable due to the move(s) played after it was enqueued) before it made to the front of the queue, or it can have bad luck with sampling. When a node is picked from the queue, its current depth is calculated, and if that depth is less than the parameter `AuxEngineMaxDepth` then it is sent to the helper engine. If the depth is larger, then a random number [0, 1] is generated from the uniform distribution, and if this number is less than 1/depth, then the node is sent to the helper, if not, the node is enqueued again.
 
@@ -83,5 +81,5 @@ The default should be reasonable, so manual configuration not needed.
 When playing ultra-bullet games, use only the root-exploring instance, by setting `AuxEngineInstances=1`, which will also inactivate the node selection and node queue handling. Too many instances will make Lc0 lose on time.
 
 ### Where can I find windows binaries?
-[https://ci.appveyor.com/project/hans-ekbrand/lc0](https://ci.appveyor.com/project/hans-ekbrand/lc0) has the latest commit. Note that it requires two mimalloc dlls in [the official Lc0 package](https://github.com/LeelaChessZero/lc0/releases/download/v0.28.1-rc1/lc0-v0.28.1-rc1-windows-gpu-nvidia-cuda-nodll.zip) to run.
+[https://ci.appveyor.com/project/hans-ekbrand/lc0](https://ci.appveyor.com/project/hans-ekbrand/lc0) has the latest commit. Note that it requires two mimalloc dlls in the official Lc0 package https://github.com/LeelaChessZero/lc0/releases/download/v0.28.2/lc0-v0.28.2-windows-gpu-nvidia-cuda-nodll.zip to run. If your GPU is not supported by the Leelas CUDA enhancements, then you have to get the CUDNN version of the the official package: https://github.com/LeelaChessZero/lc0/releases/download/v0.28.2/lc0-v0.28.2-windows-gpu-nvidia-cudnn-nodll.zip.
 
