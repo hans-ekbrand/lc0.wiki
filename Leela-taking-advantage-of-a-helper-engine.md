@@ -13,23 +13,23 @@ For now these paths are used:
   * The root node of the current position is continously explored, bypassing the queue.
   * (If `AuxEngineInstances` is higher than 1) When a node get a visit count above a threshold T, that node is queued.
 
-That a node is in the queue does not guarantee that it will be queried. It might have become irrelevant (not playable due to the move(s) played after it was enqueued) before it made to the front of the queue, or it can have bad luck with sampling. When a node is picked from the queue, its current depth is calculated, and if that depth is less than the parameter `AuxEngineMaxDepth` then it is sent to the helper engine. If the depth is larger, then a random number [0, 1] is generated from the uniform distribution, and if this number is less than 1/depth, then the node is sent to the helper, if not, the node is enqueued again.
+That a node is in the queue does not guarantee that it will be queried. It might have become irrelevant (not playable due to the move(s) played after it was enqueued) before it made it to the front of the queue, or it can have bad luck with sampling. When a node is picked from the queue, its current depth is calculated, and if that depth is less than the parameter `AuxEngineMaxDepth` then it is sent to the helper engine. If the depth is larger, then a random number [0, 1] is generated from the uniform distribution, and if this number is less than 1/depth, then the node is sent to the helper, if not, the node is enqueued again.
 
 ### Under what conditions can a helper engine improve Leelas play?
 In general, whenever the CPU is partly idle during Leelas search, that CPU resource can be used. The more idle CPU time, the more potential gain. I guess that at least 2 idle threads must be available for the helper to gain anything.
 
-Another important factor is of course the quality of the helper engine. If the goal is to get the most out of Leela, you should use the very best CPU-driven engine: Stockfish. If instead the goal is to win a tournament for engines, one would have to team up with a CPU-driven engine and participate as a single entity (and teaming up with Stockfish would not make sense, since that would kill the competition). In my testing I tend to use Berserk as the helper engine, and my goal is simply to beat vanilla lc0.
+Another important factor is of course the quality of the helper engine. If the goal is to get the most out of Leela, you should use the very best CPU-driven engine: Stockfish. If instead the goal is to win an official tournament for engines, one would have to team up with a CPU-driven engine and participate as a single entity (and teaming up with Stockfish would not make sense, since that would kill the competition). In my testing I tend to use Berserk as the helper engine, and my goal is simply to beat vanilla lc0.
 [present some results here]
 
 ### What is the current status of this branch?
-It is still under development, but should be stable enough for private use (for engine competitions, I'd like to see some more testing on high end systems). The latest version has been merged with another interesting branch: Q-based move selection (and search), and the current plan is that these features should go together (both of them should be weaker on their own than the combination).
+It is still under development, but should be stable enough for private use (for official engine tournaments, I'd like to see some more testing on high end systems). The latest version has been merged with another interesting branch: Q-based move selection (and search), and the current plan is that these features should go together (both of them should be weaker on their own than the combination).
 
 ### Configuration
 #### Required configuration
 `AuxEngineFile` is the only required parameter that lacks a reasonable default setting, so that must be set. It is the path to the helper engine file, e.g. "C:\\Stockfish\SF14_1.exe".
 
 #### Important configuration
-Parameters in this section need to be set according to the CPU resourses available on the local system. The defaults may work, but it is highly likely that you can get higher playing strength with parameters settings that are based on information on the local CPU.
+Parameters in this section need to be set according to the CPU resourses available on the local system. The defaults may work, but it is highly likely that you can get higher playing strength with parameter settings that are based on information about the local CPU.
 
 Take the number of idle CPU threads during normal Lc0 search and divide them into two sets: (a) and (b).
 
@@ -61,7 +61,7 @@ AuxEngineOptionsOnRoot="Hash=640;Threads=20"
 The root instance will use 20 threads, and there will be 15 in-tree instances, which makes for a total of 35 threads.
 
 #### Optional configuration
-The default should be reasonable, so manual configuration not needed.
+For the remaing parameters, the defaults should be reasonable, so manual configuration is not needed.
 
 `AuxEngineThreshold` This is the T refered to above.
 `AuxEngineTime` Time (in milliseconds) for the query.
