@@ -24,7 +24,22 @@ So, the reason there are two separate AuxEngineOptions is that there are two dif
 In general, whenever the CPU is partly idle during Leelas search, that CPU resource can be used. The more idle CPU time, the more potential gain. I guess that at least 2 idle threads must be available for the helper to gain anything.
 
 Another important factor is of course the quality of the helper engine. If the goal is to get the most out of Leela, you should use the very best CPU-driven engine: Stockfish. If instead the goal is to win an official tournament for engines, one would have to team up with a CPU-driven engine and participate as a single entity (and teaming up with Stockfish would not make sense, since that would kill the competition). In my testing I tend to use Berserk as the helper engine, and my goal is simply to beat vanilla lc0.
-[present some results here]
+
+Here is the results from a match using the opening book from TCEC 21, using a large, strong and slow net, 780107, on a rather weak GPU (GTX 1060) with a poorly performing CPU (Intel(R) Pentium(R) CPU G4400 @ 3.30GHz, only two cores). The average nodes per move were 1270 for lc0 master and 1016 for lc0 + berserk (minibatch size was 32 for both players). The helper was berserk version 8.
+```
+   # PLAYER           :  RATING  ERROR  POINTS  PLAYED   (%)  CFS(%)
+   1 lc0 + berserk    :  2315.8   20.6    54.5     100    54      93
+   2 lc0 master       :  2284.2   20.6    45.5     100    46     ---
+
+Configuration for this match:
+
+```
+AuxEngineInstances=2
+AuxEngineOptions="Hash=32;Threads=1"
+AuxEngineOptionsOnRoot="Hash=128;Threads=1"
+```
+The average number of queries evaluated by the helper was 6.2 per move and the proportion of nodes added by the helper in leelas search tree was 0.095, ie almost one node in 10 (which is a large portion, only possible because this is such a slow GPU).
+
 
 ### What is the current status of this branch?
 It is still under development, but should be stable enough for private use (for official engine tournaments, I'd like to see some more testing on high end systems). The latest version has been merged with another interesting branch: Q-based move selection (and search), and the current plan is that these features should go together (both of them should be weaker on their own than the combination).
