@@ -27,7 +27,11 @@ It is still under development, but should be stable enough for private use (for 
 ### Configuration
 #### Required configuration
 `AuxEngineFile` is the only required parameter that lacks a reasonable default setting, so that must be set. It is the path to the helper engine file, e.g. "C:\\Stockfish\SF14_1.exe".
-
+There are two features that must be inactivated:
+```
+SolidTreeThreshold=200000000
+TwoFoldDraws=false
+```
 #### Important configuration
 Parameters in this section need to be set according to the CPU resourses available on the local system. The defaults may work, but it is highly likely that you can get higher playing strength with parameter settings that are based on information about the local CPU.
 
