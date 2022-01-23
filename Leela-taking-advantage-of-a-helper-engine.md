@@ -82,5 +82,8 @@ When playing ultra-bullet games, use only the root-exploring instance, by settin
 
 ### Installation
 Where can I find windows binaries?
-[https://ci.appveyor.com/project/hans-ekbrand/lc0](https://ci.appveyor.com/project/hans-ekbrand/lc0) has the latest commit. Note that it requires two mimalloc dlls in the official Lc0 package https://github.com/LeelaChessZero/lc0/releases/download/v0.28.2/lc0-v0.28.2-windows-gpu-nvidia-cuda-nodll.zip to run. If your GPU is not supported by the Leelas CUDA enhancements, then you have to get the CUDNN version of the the official package: https://github.com/LeelaChessZero/lc0/releases/download/v0.28.2/lc0-v0.28.2-windows-gpu-nvidia-cudnn-nodll.zip.
+[https://ci.appveyor.com/project/hans-ekbrand/lc0](https://ci.appveyor.com/project/hans-ekbrand/lc0) has the latest commit. Note that it requires two mimalloc dlls in the official Lc0 package https://github.com/LeelaChessZero/lc0/releases/download/v0.28.2/lc0-v0.28.2-windows-gpu-nvidia-cuda-nodll.zip to run.
+
+If your GPU is not supported by the Leelas CUDA enhancements, then you have to get the CUDNN version of the the official package: https://github.com/LeelaChessZero/lc0/releases/download/v0.28.2/lc0-v0.28.2-windows-gpu-nvidia-cudnn-nodll.zip.
+And you need these files from the official Leela package: cublas64_100.dll, cudart64_100.dll, cuda64_7.dll
 
