@@ -44,6 +44,9 @@ It is still under development. The latest version has been merged with another i
 5. Rich per move information, useful to trace bugs related to locks or unusual order of execution.
 9-10. Per evaluation information
 
+### quirks
+At really short time controls it can lose on time. For each helper instance it waits for `uciok`. When Leela has stopped search but not yet returned bestmove, it will not spawn new instances, but waiting for the last spawned one to reply `uciok` can take more time than Leela has (if the time control is super short).
+
 ### Where can I find windows binaries?
 [https://ci.appveyor.com/project/hans-ekbrand/lc0](https://ci.appveyor.com/project/hans-ekbrand/lc0) has the latest commit. Note that it requires two mimalloc dlls in [the official Lc0 package](https://github.com/LeelaChessZero/lc0/releases/download/v0.28.1-rc1/lc0-v0.28.1-rc1-windows-gpu-nvidia-cuda-nodll.zip) to run.
 
