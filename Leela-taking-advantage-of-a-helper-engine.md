@@ -1,4 +1,4 @@
-This page documents the branch ``
+(This page documents the latest branch: `helper_and_q_based_move_selection`)
 
 ### What's different from vanilla Leela?
 When Vanilla Leela decides which edges in the search tree to extend, she traverses the tree from root and applies the CPUCT formula to decide which branch to go down, until a leaf is found and the edge is then extended, i.e. the node that represents the position that the move represented by the edge leads to is created, and unless that node is terminal or already in the cache the neural net is queried about that node.
@@ -80,6 +80,7 @@ The default should be reasonable, so manual configuration not needed.
 ### Quirks
 When playing ultra-bullet games, use only the root-exploring instance, by setting `AuxEngineInstances=1`, which will also inactivate the node selection and node queue handling. Too many instances will make Lc0 lose on time.
 
-### Where can I find windows binaries?
+### Installation
+Where can I find windows binaries?
 [https://ci.appveyor.com/project/hans-ekbrand/lc0](https://ci.appveyor.com/project/hans-ekbrand/lc0) has the latest commit. Note that it requires two mimalloc dlls in the official Lc0 package https://github.com/LeelaChessZero/lc0/releases/download/v0.28.2/lc0-v0.28.2-windows-gpu-nvidia-cuda-nodll.zip to run. If your GPU is not supported by the Leelas CUDA enhancements, then you have to get the CUDNN version of the the official package: https://github.com/LeelaChessZero/lc0/releases/download/v0.28.2/lc0-v0.28.2-windows-gpu-nvidia-cudnn-nodll.zip.
 
