@@ -105,6 +105,8 @@ For the remaing parameters, the defaults should be reasonable, so manual configu
 9-10. Per evaluation information
 
 ### Quirks
+`go ponder` is not yet supported.
+
 When playing ultra-bullet games, use only the root-exploring instance, by setting `AuxEngineInstances=1`, which will also inactivate the node selection and node queue handling. Too many instances will make Lc0 lose on time.
 
 ### Installation
