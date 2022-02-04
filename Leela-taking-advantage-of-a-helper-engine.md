@@ -11,6 +11,7 @@ The strategy for selecting nodes is under development. For now only nodes that a
 
 For now these paths are used:
   * The root node of the current position is continously explored, bypassing the queue.
+  * Any node preferred by Leela in position where the the helper engine recommends another move.
   * (If `AuxEngineInstances` is higher than 1) When a node get a visit count above a threshold T, that node is queued.
 
 That a node is in the queue does not guarantee that it will be queried. It might have become irrelevant (not playable due to the move(s) played after it was enqueued) before it made it to the front of the queue, or it can have bad luck with sampling. When a node is picked from the queue, its current depth is calculated, and if that depth is less than the parameter `AuxEngineMaxDepth` then it is sent to the helper engine. If the depth is larger, then a random number [0, 1] is generated from the uniform distribution, and if this number is less than 1/depth, then the node is sent to the helper, if not, the node is enqueued again.
