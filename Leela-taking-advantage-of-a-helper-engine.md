@@ -57,35 +57,24 @@ Parameters in this section need to be set according to the CPU resourses availab
 
 Take the number of idle CPU threads during normal Lc0 search and divide them into two sets: (a) and (b).
 
-Set (a) is the number of threads allotted to the root-exploring instance, I recommend that between 1/2 and 2/3 of the available CPU threads are put in this set. The threads in set a will be used by a single instance of the helper engine, and you instruct that instance to grab that many threads with the parameter `AuxEngineOptionsOnRoot`. Set (b) is the remaining threads, which will explore in-tree nodes using one thread per instance, this class of instances uses the options given by `AuxEngineOptions`, and you determine the number of instances in this class with the parameter `AuxEngineInstances`.
+Set (a) is the number of threads allotted to the root-exploring instance. Set (b) is the remaining threads, which will explore in-tree nodes using one thread per instance (if `"Threads=1"` in `AuxEngineOptions`). This class of instances uses the options given by `AuxEngineOptions`, and you determine the number of instances in this class with the parameter `AuxEngineInstances`. By default, one of these instances will be used for root-exploration, so if `AuxEngineInstances=10`, 9 of these will be used for in-tree exploration.
 
-For now, there seems to be a problem with high values of `AuxEngineInstances` at least on Windows and at least in combination with the default setting on AuxEngineTime=125 and maxed out number of threads on the root-explorer. On a AMD Ryzen Threadripper 1950X 3.4GHz, (32 threads) `AuxEngineInstances` above 4 was only possible with increased `AuxEngineTime` (from default 125 up to 500 worked). As of yet, I don't know what is the root cause for the crashes. (Perhaps they feed with too many nodes, so that the minibatch_ is overflown).
-
-Below are some commented examples
+I still do not know how to balance threads between set (a) and set (b). My current guess is that more in-tree helpers is better.
 
 First a low end system with only 3 spare threads
 ```
-AuxEngineInstances=2
-AuxEngineOptions="Hash=32;Threads=1"
-AuxEngineOptionsOnRoot="Hash=128;Threads=2"
-```
-The first instance will use two threads, and a cache of size 128 MB, to explore root, the second instances will use 1 thread, and smaller cache.
-
-The second example is for a system with 32 threads, of which we spare 8 for Leelas ordinary tasks.
-```
 AuxEngineInstances=3
 AuxEngineOptions="Hash=32;Threads=1"
-AuxEngineOptionsOnRoot="Hash=256;Threads=23"
+AuxEngineOptionsOnRoot="Hash=128;Threads=1"
 ```
+The first instance will use a cache of size 128 MB to explore root with one thread, the second and third instances will use a smaller cache and explore nodes deeper in the search tree.
 
-For a high end system with many idle threads, as the CPU AMD 3960X with 48 threads, this is a suggested way to scale up
+The second example is for a system with 32 threads, of which we spare 8 for Leelas ordinary tasks, which leaves 24 threads for the helper.
 ```
-AuxEngineInstances=15
-AuxEngineOptions="Hash=512;Threads=1"
-AuxEngineOptionsOnRoot="Hash=2048;Threads=20"
-AuxEngineTime=800
+AuxEngineInstances=24
+AuxEngineOptions="Hash=32;Threads=1"
+AuxEngineOptionsOnRoot="Hash=256;Threads=1"
 ```
-The root instance will use 20 threads, and there will be 14 in-tree instances, which makes for a total of 34 threads to the helper.
 
 #### Optional configuration
 For the remaing parameters, the defaults should be reasonable, so manual configuration is not needed.
