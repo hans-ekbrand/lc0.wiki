@@ -10,17 +10,18 @@ A small fraction of all nodes in Leelas search tree are sent to an auxillary hel
 The strategy for selecting nodes is under development.
 
 For now these paths are used:
-  A. The root node of the current position.
-  B. Any node preferred by Leela in position where the the helper engine recommends another move.
-  C. (If `AuxEngineInstances` is higher than 1) Any node with a visit count above a threshold T, 
+1. The root node of the current position.
+2. Any node preferred by Leela in position where the the helper engine recommends another move.
+3. Any node with a visit count above a threshold T.
 
 Since the root node is always known, one helper instance is immediately started that explores the root node.
 That instances starts to emit principal variations, and when any principal variation is based on a search depth of at least 15, then the program starts to act on them, by checking of the edges they represent are present in Leelas search tree, and if they are not, then those edges, and their corresponding nodes, are created, and sent to the NN for evaluation.
-When checking if a the moves in a principal variation is in Leelas search tree, the program also checks if the recommended moves are the moves preferred by Leela. If Leela at any point from root to where the PV ends (TODO: only check from where the PV starts, don't check from root) prefers another move, that move is selected, as stated by path (B) above. When a node is selected it is put in a queue.
+When checking if a the moves in a principal variation is in Leelas search tree, the program also checks if the recommended moves are the moves preferred by Leela. If Leela at any point from root to where the PV ends (TODO: only check from where the PV starts, don't check from root) prefers another move, that move is selected, as stated by path (2) above. When a node is selected it is put in a queue.
 
 That a node is in the queue does not guarantee that it will be queried. It might have become irrelevant (not playable due to the move(s) played after it was enqueued) before it made it to the front of the queue, or it can have bad luck with sampling. When a node is picked from the queue, its current depth is calculated, and if that depth is less than the parameter `AuxEngineMaxDepth` then it is sent to the helper engine. If the depth is larger, then a random number [0, 1] is generated from the uniform distribution, and if this number is less than 1/depth, then the node is sent to the helper, if not, the node is enqueued again.
 
 ### Instances, AuxEngineOptions and AuxEngineOptionsOnRoot
+There are ways to turn off different paths (more to come here).
 The first instance of the helper engine will only ever explore the root position. And AuxEngineOptionsOnRoot governs the settings this instance will use (first and foremost: how many threads it should use). All other instances get queries about nodes deeper in leelas search tree, and they ignore AuxEngineOptionsOnRoot and instead take their settings from AuxEngineOptions. For these queries it is probably better to have many running in parallel than one running with many threads.
 
 So, the reason there are two separate AuxEngineOptions is that there are two different tasks for two different class of helpers. The explore root task offers a second opinion on the children of root, and the in-tree task helps to confirm/refute the branches Leela consider most important.
