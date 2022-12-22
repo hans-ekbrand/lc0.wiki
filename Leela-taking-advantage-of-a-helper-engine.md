@@ -52,18 +52,18 @@ It is still under development, but should be stable enough for private use (for 
 
 ### Configuration
 ### Ad hoc notes about configuration that seems good
-MinibatchSize = 80
-MaxPrefetch = 0
-QBasedMoveSelect = true
-OverridePUCTNodeBudgetThreshold = 0.3
-MoveSelectionVisitsScalingPower = 0.4
-QuiescienceDeltaThreshold = 0.2
-QuiesciencePolicyThreshold = 1
-AuxEngineInstances = 0.15
-AuxEngineForceVisitsRatio = 0.15
-AuxEngineForceVisitsInferiorLine = 0.15
-AuxEngineForceVisitsSecondDivergence = 0.15
-AuxEngineMaxDepth = 99
+`MinibatchSize = 80`
+`MaxPrefetch = 0`
+`QBasedMoveSelect = true`
+`OverridePUCTNodeBudgetThreshold = 0.3`
+`MoveSelectionVisitsScalingPower = 0.4`
+`QuiescienceDeltaThreshold = 0.2`
+`QuiesciencePolicyThreshold = 1`
+`AuxEngineInstances = 0.15`
+`AuxEngineForceVisitsRatio = 0.15`
+`AuxEngineForceVisitsInferiorLine = 0.15`
+`AuxEngineForceVisitsSecondDivergence = 0.15`
+`AuxEngineMaxDepth = 99`
 
 #### Required configuration
 `AuxEngineFile` is the only required parameter that lacks a reasonable default setting, so that must be set. It is the path to the helper engine file, e.g. "C:\\Stockfish\SF14_1.exe".
