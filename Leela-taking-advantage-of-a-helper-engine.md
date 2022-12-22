@@ -51,6 +51,20 @@ The average number of queries evaluated by the helper was 6.2 per move and the p
 It is still under development, but should be stable enough for private use (for official engine tournaments, I'd like to see some more testing on high end systems). The latest version has been merged with another interesting branch: Q-based move selection (and search), and the current plan is that these features should go together (both of them should be weaker on their own than the combination).
 
 ### Configuration
+### Ad hoc notes about configuration that seems good
+MinibatchSize = 80
+MaxPrefetch = 0
+QBasedMoveSelect = true
+OverridePUCTNodeBudgetThreshold = 0.3
+MoveSelectionVisitsScalingPower = 0.4
+QuiescienceDeltaThreshold = 0.2
+QuiesciencePolicyThreshold = 1
+AuxEngineInstances = 0.15
+AuxEngineForceVisitsRatio = 0.15
+AuxEngineForceVisitsInferiorLine = 0.15
+AuxEngineForceVisitsSecondDivergence = 0.15
+AuxEngineMaxDepth = 99
+
 #### Required configuration
 `AuxEngineFile` is the only required parameter that lacks a reasonable default setting, so that must be set. It is the path to the helper engine file, e.g. "C:\\Stockfish\SF14_1.exe".
 There are two features that must be inactivated:
