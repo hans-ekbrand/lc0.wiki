@@ -57,6 +57,7 @@ It is still under development, but should be stable enough for private use (for 
 
 ### Configuration
 ### Ad hoc notes about configuration that seems good
+```
 `MinibatchSize = 50`
 `MaxPrefetch = 0`
 `QBasedMoveSelect = true`
@@ -71,7 +72,7 @@ It is still under development, but should be stable enough for private use (for 
 `AuxEngineForceVisitsSecondDivergence = 0.06`
 `AuxEngineTime = 100`
 `AuxEngineMaxDepth = 99`
-
+```
 #### Required configuration
 `AuxEngineFile` is the only required parameter that lacks a reasonable default setting, so that must be set. It is the path to the helper engine file, e.g. "C:\\Stockfish\SF14_1.exe".
 There are two features that must be inactivated:
