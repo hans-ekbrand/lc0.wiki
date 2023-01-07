@@ -1,4 +1,4 @@
-(This page documents the latest branch: `helper_and_q_based_move_selection`)
+(This page documents the latest branch: `helper_attention`, the recommended net to use is BT2 3250000)
 
 ### What's different from vanilla Leela?
 When Vanilla Leela decides which edges in the search tree to extend, she traverses the tree from root and applies the CPUCT formula to decide which branch to go down, until a leaf is found and the edge is then extended, i.e. the node that represents the position that the move represented by the edge leads to is created, and unless that node is terminal or already in the cache the neural net is queried about that node.
