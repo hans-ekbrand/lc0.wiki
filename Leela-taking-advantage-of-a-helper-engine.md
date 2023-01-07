@@ -2,9 +2,14 @@
 
 ### What's different from vanilla Leela?
 When Vanilla Leela decides which edges in the search tree to extend, she traverses the tree from root and applies the CPUCT formula to decide which branch to go down, until a leaf is found and the edge is then extended, i.e. the node that represents the position that the move represented by the edge leads to is created, and unless that node is terminal or already in the cache the neural net is queried about that node.
-This version of Leela combines that way of choosing edges to extend with another way: edges representing moves recommended by another engine are also extended.
+This version of Leela combines that way of choosing edges to extend with other ways: 
+1. edges representing moves recommended by another engine are also extended. A principal variation (PV) from the helper can be added to Leelas search tree in one go.
+2. Leela is forced to visit the first node after a divergence between Leelas PV and the PV of the helper.
+3. Leela is forced to visit interesting nodes in the PV of the helper (after the first divergence).
 
-A small fraction of all nodes in Leelas search tree are sent to an auxillary helper (via UCI), and the returned principal variation(s) are used to choose edges to extend in Leelas search tree. For the system to be effective, the auxillary helper should be a CPU-based engine, and Leela should be running on a GPU.
+(1) A small fraction of all nodes in Leelas search tree are sent to an auxillary helper (via UCI), and the returned principal variation(s) are used to choose edges to extend in Leelas search tree. For the system to be effective, the auxillary helper should be a CPU-based engine, and Leela should be running on a GPU.
+
+(2) Is based on comparison between the PV of Leela and the PV of a helper instance exploring the root position. At the point of their first divergence two helper instances are started, and depending on the evaluations of these two helper instances, Leela is forced to visit the first node in the helpers PV after the first divergence. If the helper instance that start from Leelas preferred node after the divergence evaluates that position higher than the helper instance starting from the node preferred by the root-exploring helper after the divergence, then only a few visits are forced, but if the helper prefers its own line, then more visits are forced to that node. The forced visits are distributed with Leelas usual algorithm, MCTS with CPUCT.
 
 ### How do Leela decide what nodes to ask the auxillary helper about?
 The strategy for selecting nodes is under development.
@@ -12,7 +17,7 @@ The strategy for selecting nodes is under development.
 For now these paths are used:
 1. The root node of the current position.
 2. Any node preferred by Leela in position where the the helper engine recommends another move.
-3. Any node with a visit count above a threshold T.
+3. Any node at a divergence between Leelas PV and the MiniMax path through Leelas search tree.
 
 Since the root node is always known, one helper instance is immediately started that explores the root node.
 That instances starts to emit principal variations, and when any principal variation is based on a search depth of at least 15, then the program starts to act on them, by checking of the edges they represent are present in Leelas search tree, and if they are not, then those edges, and their corresponding nodes, are created, and sent to the NN for evaluation.
@@ -52,17 +57,19 @@ It is still under development, but should be stable enough for private use (for 
 
 ### Configuration
 ### Ad hoc notes about configuration that seems good
-`MinibatchSize = 80`
+`MinibatchSize = 50`
 `MaxPrefetch = 0`
 `QBasedMoveSelect = true`
 `OverridePUCTNodeBudgetThreshold = 0.3`
 `MoveSelectionVisitsScalingPower = 0.4`
 `QuiescienceDeltaThreshold = 0.2`
 `QuiesciencePolicyThreshold = 1`
-`AuxEngineInstances = 0.15`
-`AuxEngineForceVisitsRatio = 0.15`
-`AuxEngineForceVisitsInferiorLine = 0.15`
-`AuxEngineForceVisitsSecondDivergence = 0.15`
+`AuxEngineInstances = 4`
+`AuxEngineForceVisitsRatio = 0.30`
+`AuxEngineForceVisitsRatioMiniMax = 0.0`
+`AuxEngineForceVisitsInferiorLine = 0.04`
+`AuxEngineForceVisitsSecondDivergence = 0.06`
+`AuxEngineTime = 100`
 `AuxEngineMaxDepth = 99`
 
 #### Required configuration
@@ -75,34 +82,30 @@ TwoFoldDraws=false
 #### Important configuration
 Parameters in this section need to be set according to the CPU resourses available on the local system. The defaults may work, but it is highly likely that you can get higher playing strength with parameter settings that are based on information about the local CPU.
 
-Take the number of idle CPU threads during normal Lc0 search and divide them into two sets: (a) and (b).
+Take the number of idle CPU threads during normal Lc0 search and subtract by one and divide by three. Use this number to the `threads` parameter in the string `AuxEngineOptionsOnRoot`.
 
-Set (a) is the number of threads allotted to the root-exploring instance. Set (b) is the remaining threads, which will explore in-tree nodes using one thread per instance (if `"Threads=1"` in `AuxEngineOptions`). This class of instances uses the options given by `AuxEngineOptions`, and you determine the number of instances in this class with the parameter `AuxEngineInstances`. By default, one of these instances will be used for root-exploration, so if `AuxEngineInstances=10`, 9 of these will be used for in-tree exploration.
-
-I still do not know how to balance threads between set (a) and set (b). My current guess is that more in-tree helpers is better.
-
-First a low end system with only 3 spare threads
+First a low end system with only 4 spare threads
 ```
-AuxEngineInstances=3
-AuxEngineOptions="Hash=32;Threads=1"
-AuxEngineOptionsOnRoot="Hash=128;Threads=1"
+AuxEngineInstances=4
+AuxEngineOptions="Hash=256;Threads=1"
+AuxEngineOptionsOnRoot="Hash=512;Threads=1"
 ```
-The first instance will use a cache of size 128 MB to explore root with one thread, the second and third instances will use a smaller cache and explore nodes deeper in the search tree.
+The three special instances all use the "AuxEngineOptionsOnRoot" option will thus use a cache of size 512 MB and one thread, fourth instance will use a smaller cache and explore nodes deeper in the search tree.
 
-The second example is for a system with 32 threads, of which we spare 8 for Leelas ordinary tasks, which leaves 24 threads for the helper.
+The second example is for a system with 32 threads, of which we spare 4 for Leelas ordinary tasks, which leaves 28 threads for the helper. 27 of these will be used by the three special instances, which will have 9 threads each.
 ```
-AuxEngineInstances=24
-AuxEngineOptions="Hash=32;Threads=1"
-AuxEngineOptionsOnRoot="Hash=256;Threads=1"
+AuxEngineInstances=4
+AuxEngineOptions="Hash=256;Threads=1"
+AuxEngineOptionsOnRoot="Hash=512;Threads=9"
 ```
 
 #### Optional configuration
 For the remaing parameters, the defaults should be reasonable, so manual configuration is not needed.
 
-`AuxEngineThreshold` This is the T refered to above.
-`AuxEngineTime` Time (in milliseconds) for the query.
-`AuxEngineMaxDepth` The depth below which queued nodes will unconditionally queried. At or above this depth, sampling (as described above), will be used to decide if the node will be queried or re-enqueued.
-`AuxEngineVerbosity`, 3 gives a reasonable amount of information about the auxillary helper stuff, values above 8 gives per node information which is only useful for debugging.
+`AuxEngineThreshold` This is probably not a good way of selecting nodes to query the helper about, so set it to something really high.
+`AuxEngineTime` Time (in milliseconds) for the query. 100 is probably a reasonable value.
+`AuxEngineMaxDepth` The depth below which queued nodes will unconditionally queried. At or above this depth, sampling (as described above), will be used to decide if the node will be queried or re-enqueued. In practice I inactivate this by setting it to 99.
+`AuxEngineVerbosity`, 2 will give a reasonable amount of information about the auxillary helper stuff per batch, while values above 8 gives per node information which is only useful for debugging. For now 2 spams the log a bit.
 
 ### Verbosity levels
 `AuxEngineVerbosity` can take any integer value between 0 and 10.
